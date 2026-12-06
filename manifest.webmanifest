@@ -1,0 +1,37 @@
+{
+ "name": "Say&Go Life",
+ "short_name": "Say&Go Life",
+ "description": "Talk English in real-life situations: the playground, shops, cafes and more.",
+ "lang": "en",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#050816",
+ "theme_color": "#0b2a55",
+ "categories": [
+  "education",
+  "kids"
+ ],
+ "icons": [
+  {
+   "src": "icon4-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon4-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon4-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
