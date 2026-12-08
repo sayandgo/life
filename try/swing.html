@@ -4,7 +4,7 @@
 <style>
 html,body{margin:0;height:100%;background:#0b1233;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
-.top{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:3}
+.top{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:6}
 .top>*{pointer-events:auto}
 .gl{height:40px;border-radius:99px;border:1px solid #ffffff55;background:#0b1538b3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;gap:8px;padding:0 14px;font:700 14px system-ui,sans-serif}
 #back{width:40px;padding:0;justify-content:center;font-size:24px}
@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;background:#0b1233;overflow:hidden;font-family:sy
 <div id="dock"><div id="card" role="button" aria-label="Listen to the phrase"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L13 5v14l-5.5-4.5H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></i><div><small>Your turn</small><b></b></div></div>
 <button id="mic" class="wait" type="button" aria-label="Microphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
 <div id="start"><h1>The swings</h1><p>Maya is at the swings. Talk to her and you get a ride.</p><div class="stars" id="st0"></div><button class="btn" id="go" type="button"><i>▶</i><span>Start</span></button></div>
-<div id="end" hidden><h1 id="eh">Nice talking!</h1><div class="stars" id="st1"></div><p>New in your phrasebook:</p><div id="list"></div><div class="row"><button class="btn" id="again" type="button"><i>▶</i><span>Level 2</span></button><button class="btn ghost" id="globe" type="button"><i>‹</i>Globe</button></div></div>
+<div id="end" hidden><h1 id="eh">Nice talking!</h1><div class="stars" id="st1"></div><p>New in your phrasebook:</p><div id="list"></div><div class="row"><button class="btn" id="again" type="button"><i>▶</i><span>Level 2</span></button><button class="btn ghost" id="globe" type="button"><i>✓</i>Done</button></div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),cv=$('c'),cx=cv.getContext('2d');
@@ -379,15 +379,15 @@ async function scene(){book=[];$('bn').textContent='0';name='';Object.assign(S,{
   await you({say:"You're <u>welcome</u>!",goal:'Answer her thanks',keys:['welcome','no problem','any time','anytime']});
   await wait(500);hush();finish();}
 /* ============ start and end ============ */
-const STARS='life.swing.stars';function stars(){try{return +localStorage.getItem(STARS)||0;}catch(e){return 0;}}
+const STARS='life.swing.stars';function stars(){try{const l=JSON.parse(localStorage.getItem('life.lvl')||'{}');return Math.max(+localStorage.getItem(STARS)||0,Math.min(2,l.swing||0));}catch(e){return 0;}}
 function starRow(n){return '<b>'+'★'.repeat(n)+'</b>'+'★'.repeat(2-n);}
-function finish(){const s=Math.max(stars(),level);try{localStorage.setItem(STARS,s);}catch(e){}$('eh').textContent=level>1?'Level 2 done!':'Nice talking!';$('st1').innerHTML=starRow(s);
+function finish(){const s=Math.max(stars(),level);try{localStorage.setItem(STARS,s);const l=JSON.parse(localStorage.getItem('life.lvl')||'{}');l.swing=Math.max(l.swing||0,s);localStorage.setItem('life.lvl',JSON.stringify(l));const d=JSON.parse(localStorage.getItem('life.done')||'[]');if(!d.includes('swing')){d.push('swing');localStorage.setItem('life.done',JSON.stringify(d));}}catch(e){}$('eh').textContent=level>1?'Level 2 done!':'Nice talking!';$('st1').innerHTML=starRow(s);
   $('list').textContent='';book.forEach(p=>{const d=document.createElement('div');d.textContent=p;$('list').append(d);});
   $('again').querySelector('span').textContent=level>1?'Again':'Level 2';$('end').hidden=false;}
 function begin(l){level=l;$('start').hidden=true;$('end').hidden=true;audioInit();if(AC&&AC.state==='suspended')AC.resume();if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}scene();}
 $('go').addEventListener('click',()=>begin(stars()>=1?2:1));
 $('again').addEventListener('click',()=>begin(2));
-const leave=()=>{if(history.length>1)history.back();else location.href='/';};$('back').addEventListener('click',leave);$('globe').addEventListener('click',leave);
+const IN=window.parent!==window;const leave=()=>{stopRec();try{speechSynthesis.cancel();}catch(e){}if(AC)AC.suspend();if(IN){parent.postMessage({life:'close'},location.origin);return;}if(history.length>1)history.back();else location.href='/';};$('back').addEventListener('click',leave);$('globe').addEventListener('click',leave);
 $('st0').innerHTML=starRow(stars());if(stars()>=1)$('go').querySelector('span').textContent='Level 2';
 addEventListener('resize',resize);resize();T0=performance.now();requestAnimationFrame(loop);
 </script></body></html>
