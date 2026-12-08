@@ -185,9 +185,9 @@ function swingSet(x,t,ourA,herA,herPose){const u=Math.min(W,H)/420,top=H*.11,sea
   x.strokeStyle='#9d3a24';x.lineWidth=18*u;x.beginPath();x.moveTo(-10,top);x.lineTo(W+10,top);x.stroke();x.strokeStyle='#e0603a';x.lineWidth=13*u;x.beginPath();x.moveTo(-10,top-1);x.lineTo(W+10,top-1);x.stroke();x.strokeStyle='#ff9a72';x.lineWidth=3*u;x.beginPath();x.moveTo(-10,top-4*u);x.lineTo(W+10,top-4*u);x.stroke();
   const seat=(cxp,ang,len,w)=>{x.save();x.translate(cxp,top);x.rotate(ang);x.strokeStyle='#8d93a3';x.lineWidth=3.2*u;x.setLineDash([7*u,4*u]);[-w/2,w/2].forEach(d=>{x.beginPath();x.moveTo(d*.92,0);x.lineTo(d,len);x.stroke();});x.setLineDash([]);
     x.fillStyle='#1f2433';x.beginPath();x.moveTo(-w/2-4*u,len-4*u);x.quadraticCurveTo(0,len+18*u,w/2+4*u,len-4*u);x.lineTo(w/2+4*u,len+6*u);x.quadraticCurveTo(0,len+28*u,-w/2-4*u,len+6*u);x.fill();x.restore();};
-  seat(W*A[0],ourA,seatY-top,W*.2);
-  if(herPose!=='sit')seat(W*A[1],herA,seatY-top,W*.2);
-  return {top,seatY,A};}
+  const gy=H*(PORT?.87:.93),ms=(gy-top)*.74/1092,sw=300*ms;seat(W*A[0],ourA,seatY-top,sw);
+  if(herPose!=='sit')seat(W*A[1],herA,seatY-top,sw);
+  return {top,seatY,A,gy,ms};}
 /* ============ what you see of yourself on the swing ============ */
 function chainV(x,x0,y0,x1,y1,w){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/(w*2.1)),a=Math.atan2(y1-y0,x1-x0)-Math.PI/2;for(let i=0;i<n;i++){const X=x0+(x1-x0)*(i+.5)/n,Y=y0+(y1-y0)*(i+.5)/n;
   x.strokeStyle=i%2?'#7d8495':'#a7aec0';x.lineWidth=w*.42;x.beginPath();if(i%2){x.moveTo(X,Y-w*.9);x.lineTo(X,Y+w*.9);}else x.ellipse(X,Y,w*.55,w*1.1,a,0,7);x.stroke();}}
@@ -232,14 +232,14 @@ function viewDraw(v,t,dt){
     const z=1+S.walk*.5,ox=-S.walk*W*.25;put(L.Asky,.05,0,z,ox);put(L.Afar,.3,0,z,ox);put(L.Amid,.6,0,z,ox);birdsTick(cx,t,dt,0);
     cx.save();cx.translate(W/2,H*.7);cx.scale(1+S.walk*.6,1+S.walk*.6);cx.translate(-W/2-S.walk*W*.2,-H*.7);
     const ss=swingSet(cx,t,Math.sin(t*1.3)*.015*(1-S.walk),S.herPose==='sit'?0:Math.sin(t*1.1+1)*.01,S.herPose);
-    const ms=PORT?W*.29/164:H*.25/200;
+    const gy=ss.gy,ms=ss.ms;/* her height from the swing seat: the seat comes just above her knee */
     if(S.herPose==='sit'){/* she sits on her swing and goes back and forth */
-      const px=W*ss.A[1],len=ss.seatY-ss.top,s2=ms*.6,hx=177*s2,u=Math.min(W,H)/420;cx.save();cx.translate(px,ss.top);cx.rotate(S.herA);
+      const px=W*ss.A[1],len=ss.seatY-ss.top,s2=ms*.95,hx=177*s2,u=Math.min(W,H)/420;cx.save();cx.translate(px,ss.top);cx.rotate(S.herA);
       cx.fillStyle='#1f2433';cx.beginPath();cx.moveTo(-hx-6*u,len-4*u);cx.quadraticCurveTo(0,len+16*u,hx+6*u,len-4*u);cx.lineTo(hx+6*u,len+6*u);cx.quadraticCurveTo(0,len+26*u,-hx-6*u,len+6*u);cx.fill();
       cx.save();maya(cx,0,len-150*s2,s2,t,'sit');cx.restore();
       cx.strokeStyle='#8d93a3';cx.lineWidth=3.2*u;cx.setLineDash([7*u,4*u]);[-1,1].forEach(d=>{cx.beginPath();cx.moveTo(d*hx,0);cx.lineTo(d*hx,len-(150+343)*s2+8*u);cx.moveTo(d*hx,len-(150+343)*s2+44*s2);cx.lineTo(d*hx,len);cx.stroke();});cx.setLineDash([]);
       cx.restore();bubbleAt={x:px-Math.sin(S.herA)*len,y:ss.top+Math.cos(S.herA)*len-(150+410)*s2,show:1};}
-    else{const X=W*(PORT?.66:.62)+S.walk*W*.5,Y=H*(PORT?.34:.37)+292*ms;cx.restore();cx.save();
+    else{const X=W*(PORT?.66:.62)+S.walk*W*.5,Y=gy-700*ms;cx.restore();cx.save();
       /* she is drawn without the walk zoom so her light pass lines up with the screen */
       drawMaya(X+S.walk*W*.4,Y,ms,t,'stand',true,false);bubbleAt={x:X,y:Y-410*ms,show:S.walk<.3};}
     cx.restore();put(L.near,1.1,0,z,ox);}
