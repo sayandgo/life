@@ -94,8 +94,16 @@ function paint(){
     const pg=x.createLinearGradient(0,hyB,0,h);pg.addColorStop(0,'#e9d3a4');pg.addColorStop(1,'#cdae78');x.fillStyle=pg;x.beginPath();x.moveTo(w*.47,hyB);x.lineTo(w*.53,hyB);x.lineTo(w*.95,h);x.lineTo(w*.05,h);x.fill();
     [[.06,1.25],[.17,1.05],[.86,1.2],[.96,1.35],[.28,.7],[.74,.75]].forEach(([a,k],i)=>tree(x,w*a,hyB+(k>1?h*.08:h*.02),k*u));
     /* a bench and lamps along the path */
-    const bench=(X,Y,s,flip)=>{x.fillStyle='#6b4a32';for(let i=0;i<3;i++)x.fillRect(X,Y-i*9*s,80*s*(flip?-1:1),6*s);x.fillStyle='#3a3a44';x.fillRect(X+(flip?-8:4)*s,Y,5*s,22*s);x.fillRect(X+(flip?-76:70)*s,Y,5*s,22*s);};
-    bench(w*.3,hyB+h*.1,u,0);bench(w*.7,hyB+h*.1,u,1);
+    /* benches stand along the path, facing it, and go away from you in perspective */
+    const vx=w*.5,vy=hyB,edge=(y,sd)=>vx+sd*(w*.03+(w*.42)*(y-vy)/(h-vy));
+    const bench=(sd,y0)=>{const near={x:edge(y0,sd)+sd*28*u,y:y0},k=.3,far={x:near.x+(vx-near.x)*k,y:near.y+(vy-near.y)*k},sc=(p)=>(p.y-vy)/(h-vy);
+      const off=(p,d,up)=>({x:p.x+sd*d*sc(p)*90*u,y:p.y-up*sc(p)*90*u});
+      const quad=(a,b,c,d,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.lineTo(c.x,c.y);x.lineTo(d.x,d.y);x.closePath();x.fill();};
+      x.strokeStyle='#33343c';x.lineCap='round';[[near,1],[far,1]].forEach(([p])=>{const s1=sc(p);x.lineWidth=Math.max(1.5,5*s1*u);[[0,0],[.36,0]].forEach(([d])=>{const q=off(p,d,.26);x.beginPath();x.moveTo(q.x,q.y);x.lineTo(q.x,q.y+26*s1*u*1.2);x.stroke();});
+        const t=off(p,.4,.26),tt=off(p,.44,.62);x.beginPath();x.moveTo(t.x,t.y);x.lineTo(tt.x,tt.y);x.stroke();});
+      for(let i=0;i<3;i++){const d0=i*.13,d1=d0+.1;quad(off(near,d0,.26),off(far,d0,.26),off(far,d1,.26),off(near,d1,.26),i%2?'#7a5538':'#8a6141');}
+      for(let i=0;i<2;i++){const up0=.38+i*.12,up1=up0+.08;quad(off(near,.44,up0),off(far,.44,up0),off(far,.44,up1),off(near,.44,up1),i?'#7a5538':'#8a6141');}};
+    bench(-1,hyB+h*.085);bench(1,hyB+h*.085);
     [[.38,.04,.7],[.62,.04,.7],[.27,.17,1.2],[.73,.17,1.2]].forEach(([a,b,k])=>{x.fillStyle='#2f3440';x.fillRect(w*a-2*u*k,hyB+h*b-110*u*k,4*u*k,110*u*k);x.fillStyle='#fff2c2';x.beginPath();x.arc(w*a,hyB+h*b-114*u*k,8*u*k,0,7);x.fill();});
     for(let i=0;i<40;i++){x.fillStyle=['#ff9fb5','#ffe17a','#ffffff','#c6a6ff'][i%4];x.beginPath();x.arc(w*(i<20?.08+.18*rnd(i):.74+.18*rnd(i)),hyB+h*(.2+.18*rnd(i+60)),(2+3*rnd(i+3))*u,0,7);x.fill();}
     x.filter='none';});
